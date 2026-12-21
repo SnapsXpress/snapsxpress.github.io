@@ -11,40 +11,79 @@
          font-family:'Arial Black',sans-serif; color:#fff; text-align:center; padding:20px 0;
          background:linear-gradient(-45deg,#ff006e,#8338ec,#3a86ff,#fb5607,#ffbe0b); background-size:400% 400%; animation:bg 10s ease infinite; }
   @keyframes bg { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+  body.heiss-mode { background:linear-gradient(-45deg,#ff4500,#ff006e,#c9184a,#fb5607); background-size:400% 400%; animation:bg 5s ease infinite; }
   body.x-mode { background:radial-gradient(circle,#2b0000 0%,#000 70%); animation:blitz .15s steps(2) 6; }
   @keyframes blitz { 50%{background:#ff0040} }
   h1 { font-size:2.8rem; margin:0; letter-spacing:2px; text-shadow:0 0 10px #fff,0 0 20px #ff006e,0 0 40px #ff006e; animation:puls 1.5s ease-in-out infinite; }
   h1 .x { color:#ffbe0b; font-size:3.4rem; text-shadow:0 0 10px #ffbe0b,0 0 30px #fb5607,0 0 60px #fb5607; }
   @keyframes puls { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
   .sub { font-size:1.3rem; margin:10px 0 25px; opacity:.9; text-shadow:0 0 10px #000; }
-  #karte { width:85%; max-width:420px; min-height:200px; padding:30px; border-radius:25px; display:flex; flex-direction:column;
+  .screen { display:none; flex-direction:column; align-items:center; width:100%; }
+  .screen.aktiv { display:flex; }
+  #karte, #wpKarte { width:85%; max-width:420px; min-height:200px; padding:30px; border-radius:25px; display:flex; flex-direction:column;
            align-items:center; justify-content:center; font-size:1.5rem; line-height:1.4; background:rgba(0,0,0,.35);
            backdrop-filter:blur(10px); border:3px solid #fff; box-shadow:0 0 20px #fff,0 0 40px #8338ec; }
-  #karte.xkarte { background:#000; border:3px solid #ff0040; box-shadow:0 0 30px #ff0040,0 0 80px #ff0040, inset 0 0 40px rgba(255,0,64,.4); animation:glitch .4s ease 3; }
+  .xkarte { background:#000 !important; border:3px solid #ff0040 !important; box-shadow:0 0 30px #ff0040,0 0 80px #ff0040, inset 0 0 40px rgba(255,0,64,.4) !important; animation:glitch .4s ease 3; }
+  .heisskarte { border-color:#ff4500 !important; background:rgba(80,0,0,.5) !important; box-shadow:0 0 30px #ff4500,0 0 60px #ff006e !important; }
   @keyframes glitch { 0%{transform:translate(0)} 20%{transform:translate(-6px,3px) skew(4deg)} 40%{transform:translate(6px,-3px)} 60%{transform:translate(-3px,0) skew(-4deg)} 80%{transform:translate(3px,2px)} 100%{transform:translate(0)} }
   .biglabel { font-size:4rem; color:#ff0040; line-height:1; text-shadow:0 0 20px #ff0040,0 0 50px #ff0040; margin-bottom:5px; }
-  .label { font-size:.9rem; color:#ff0040; letter-spacing:5px; margin-bottom:15px; }
+  .label { font-size:.9rem; color:#ffbe0b; letter-spacing:4px; margin-bottom:15px; }
   .regel { font-size:1.05rem; margin-top:18px; color:#ffbe0b; }
+  .stufe { font-size:1rem; margin-bottom:15px; letter-spacing:2px; text-shadow:0 0 10px #000; }
   .flip { animation:flip .6s ease; }
   @keyframes flip { 0%{transform:rotateY(90deg) scale(.8);opacity:0} 100%{transform:rotateY(0) scale(1);opacity:1} }
-  button { margin-top:35px; padding:18px 45px; font-size:1.3rem; font-family:inherit; border:none; border-radius:50px;
+  button { margin-top:20px; padding:18px 40px; font-size:1.2rem; font-family:inherit; border:none; border-radius:50px;
            color:#000; background:#ffbe0b; cursor:pointer; box-shadow:0 0 15px #ffbe0b,0 0 40px #fb5607; }
   button:active { transform:scale(.9); }
+  .menue button { width:80%; max-width:350px; font-size:1.4rem; padding:25px; margin-top:25px; }
+  .menue .b2 { background:#ff006e; color:#fff; box-shadow:0 0 15px #ff006e,0 0 40px #8338ec; }
+  .reihe { display:flex; gap:15px; }
+  .reihe button { padding:18px 25px; }
+  .wahr { background:#3a86ff; color:#fff; box-shadow:0 0 15px #3a86ff,0 0 40px #8338ec; }
+  .pflicht { background:#ff006e; color:#fff; box-shadow:0 0 15px #ff006e,0 0 40px #fb5607; }
+  .zurueck { background:transparent; color:#fff; box-shadow:none; border:2px solid #fff; font-size:.9rem; padding:10px 25px; margin-top:30px; }
   .konfetti { position:fixed; top:-30px; pointer-events:none; animation:fall linear forwards; }
   @keyframes fall { to { transform:translateY(110vh) rotate(720deg); } }
 </style>
 </head>
 <body>
   <h1>Snaps<span class="x">X</span>press</h1>
-  <div class="sub">Ich hab noch nie...</div>
-  <div id="karte">Bereit? Tipp auf den Knopf! 🍻</div>
-  <button onclick="naechste()">Nächste Frage</button>
+
+  <div id="menue" class="screen aktiv menue">
+    <div class="sub">Was spielen wir?</div>
+    <button onclick="zeige('ihnn')">🍻 Ich hab noch nie</button>
+    <button class="b2" onclick="zeige('wp')">😈 Wahrheit oder Pflicht</button>
+  </div>
+
+  <div id="ihnn" class="screen">
+    <div class="sub">Ich hab noch nie...</div>
+    <div id="karte">Bereit? Tipp auf den Knopf! 🍻</div>
+    <button onclick="naechste()">Nächste Frage</button>
+    <button class="zurueck" onclick="zeige('menue')">← Menü</button>
+  </div>
+
+  <div id="wp" class="screen">
+    <div class="sub">Wahrheit oder Pflicht</div>
+    <div id="stufe" class="stufe">🟢 STUFE 1: WARM-UP</div>
+    <div id="wpKarte">Wähl: Wahrheit oder Pflicht? 😏</div>
+    <div class="reihe">
+      <button class="wahr" onclick="wpZiehen('w')">Wahrheit</button>
+      <button class="pflicht" onclick="wpZiehen('p')">Pflicht</button>
+    </div>
+    <button class="zurueck" onclick="wpNeustart()">↺ Neu starten</button>
+    <button class="zurueck" onclick="zeige('menue')">← Menü</button>
+  </div>
 
 <script>
-  // Hier können Sie Strafe und Häufigkeit ändern:
+  // ===== EINSTELLUNGEN =====
   const X_STRAFE = "Wer's schon gemacht hat: 3 Shots! 🥃🥃🥃";
   const X_CHANCE = 0.12;
+  const WP_VERWEIGERN = "Keine Lust? Dann trinken! 🥃";
+  const WP_X_VERWEIGERN = "Keine Lust? Dann 3 Shots! 🥃🥃🥃";
+  const STUFE_2_AB = 10;
+  const STUFE_3_AB = 20;
 
+  // ===== ICH HAB NOCH NIE =====
   const fragen = [
     "...jemanden am ersten Abend geküsst.","...meinen Ex nachts betrunken angeschrieben.","...jemanden in diesem Raum heimlich attraktiv gefunden.",
     "...auf einer Party mit einem Fremden rumgemacht.","...jemanden geghostet.","...einen Knutschfleck verstecken müssen.",
@@ -83,7 +122,6 @@
     "...die Nacht bei jemandem verbracht, nur um nicht heimzumüssen.","...an Silvester das Feuerwerk verpasst, weil ich mit wem beschäftigt war.",
     "...bei Wahrheit oder Pflicht meine Hosen runtergelassen."
   ];
-
   const xFragen = [
     "...Sex im Flugzeug gehabt.","...einen Dreier mit zwei Frauen gehabt.","...einen Dreier mit zwei Männern gehabt.",
     "...Sex an einem öffentlichen Ort gehabt.","...Sex mit jemandem gehabt, den ich am selben Abend kennengelernt habe.","...Sex im Auto gehabt.",
@@ -104,9 +142,80 @@
     "...aus Rache mit jemandem Sex gehabt."
   ];
 
+  // ===== WAHRHEIT ODER PFLICHT =====
+  const wp = {
+    1: { w: [
+      "Was war dein peinlichster Moment in der Schule?","Wer in diesem Raum ist am lustigsten?","Was ist die dümmste Sache, die du je gekauft hast?",
+      "Welche Serie schaust du heimlich?","Was war dein schlimmster Neujahrsvorsatz?","Was ist dein seltsamster Spleen?",
+      "Wann hast du zuletzt geweint und warum?","Welchen Promi findest du heimlich toll?","Was ist die größte Lüge, die du deinen Eltern erzählt hast?",
+      "Wer hier würde in einer Zombie-Apokalypse als Erstes sterben?","Was ist das Peinlichste in deinem Suchverlauf?","Was war dein schlimmstes Date?"
+    ], p: [
+      "Mach 10 Kniebeugen.","Sing den Refrain von deinem Lieblingslied.","Imitier jemanden aus der Runde, die anderen raten wer.",
+      "Lies deine letzte WhatsApp-Nachricht laut vor.","Tanz 30 Sekunden ohne Musik.","Sprich die nächsten 3 Runden mit Akzent.",
+      "Zeig das letzte Foto in deiner Galerie.","Lass dir von der Runde eine neue Frisur machen.","Mach ein Selfie mit dem dümmsten Gesicht und poste es in der Gruppe.",
+      "Erzähl einen Witz. Lacht keiner, trinkst du.","Ruf jemanden an und sing Happy Birthday.","Trink dein Getränk ohne Hände."
+    ]},
+    2: { w: [
+      "Wer hier ist am heißesten?","Mit wem hattest du deinen ersten Kuss?","Was ist dein größter Turn-on?",
+      "Was war dein schlimmster Kuss?","Hast du schon mal jemanden hier gestalkt?","Wen aus deinen Kontakten würdest du heute Nacht noch anschreiben?",
+      "Was ist die wildeste Sache, die du je betrunken gemacht hast?","Welches Kompliment hast du nie vergessen?","Was ist dein größtes Geheimnis aus dem letzten Jahr?",
+      "Mit wem aus der Runde würdest du ein Date haben?","Was war dein peinlichster Flirt-Versuch?","Was magst du an deinem Körper am meisten?"
+    ], p: [
+      "Gib der Person links von dir ein ehrliches Kompliment über ihr Aussehen.","Zeig deine letzten 3 Suchanfragen.","Schreib deinem Ex 'Frohes neues Jahr'.",
+      "Lass jemanden aus der Runde eine Nachricht an deinen Schwarm schreiben.","Mach einen sexy Tanz für 20 Sekunden.","Tausch ein Kleidungsstück mit jemandem.",
+      "Flüster jemandem was Versautes ins Ohr.","Lass dir von jemandem einen Lippenstift-Kuss auf die Wange geben.","Setz dich die nächste Runde auf den Schoß von jemandem.",
+      "Zeig das peinlichste Foto auf deinem Handy.","Mach jemandem eine Liebeserklärung, so richtig dramatisch.","Lass die Runde dein Dating-Profil schreiben."
+    ]},
+    3: { w: [
+      "Was war dein bester Sex und wo?","Was ist deine geheimste Fantasie?","Mit wem aus dieser Runde würdest du am ehesten schlafen?",
+      "Was ist das Verrückteste, das du im Bett gemacht hast?","Wie hoch ist dein Bodycount?","Was ist dein Lieblingsort für Sex?",
+      "Hattest du schon mal einen Dreier, oder willst du einen?","Was würdest du im Bett gern mal ausprobieren?","Wann hattest du zuletzt Sex?",
+      "Was war dein peinlichster Moment beim Sex?","Hast du schon mal jemanden betrogen? Erzähl.","Welche Person hier hat dich schon mal angemacht?",
+      "Was war der kürzeste One-Night-Stand, den du je hattest?","Hast du schon mal beim Sex an jemand anderen gedacht? An wen?","Was ist das Wildeste, das du je in einer Nachricht geschrieben hast?",
+      "Was war dein peinlichster Moment beim Ausziehen?","Hast du schon mal einen Orgasmus gefaket?","Wen aus deiner Vergangenheit würdest du sofort nochmal ins Bett lassen?",
+      "Was ist dein absolutes No-Go im Bett?","Welche Person hier würdest du am ehesten küssen, wenn's niemand erfährt?","Was war der seltsamste Ort, an dem du rumgemacht hast?",
+      "Hast du schon mal Nacktfotos bekommen, die du nicht wolltest?","Was ist das Schärfste, das dir jemand mal ins Ohr geflüstert hat?","Wie lange war deine längste Pause ohne Sex?",
+      "Hast du schon mal jemanden aus der Runde nackt gesehen?","Was hat dich beim Sex mal komplett rausgebracht?","Was würde dich bei jemandem sofort anmachen?",
+      "Hast du schon mal mit jemandem geschlafen, nur um ihn loszuwerden?","Was ist dein heimlicher Fetisch?","Wer hier wäre wohl am besten im Bett?",
+      "Was ist die versauteste Nachricht, die du je bekommen hast?","Mit welchem Promi würdest du sofort schlafen?","Hast du schon mal Sex mit jemandem gehabt, den du nicht mochtest?",
+      "Was war dein schlechtester Sex, und warum?","Hast du schon mal ein Sextoy benutzt? Welches?","Was war das Lauteste, das du beim Sex je warst?",
+      "Wo war der riskanteste Ort, an dem du fast erwischt worden wärst?","Hast du schon mal jemanden mit nach Hause genommen, den du am nächsten Morgen nicht erkannt hast?","Welche Stellung magst du am liebsten?",
+      "Hast du schon mal einen Porno nachgespielt?","Was ist dein größtes Geheimnis im Bett?","Wie viele Leute hattest du in einem Jahr maximal?",
+      "Hast du schon mal Sex in einem fremden Bett auf einer Party gehabt?","Wem aus der Runde würdest du einen Dreier anbieten?","Was war die längste Nacht, die du je im Bett verbracht hast?",
+      "Hast du schon mal jemanden heimlich nackt gesehen?","Was ist das Verrückteste, das du für Sex getan hast?","Welche Fantasie hast du dich nie getraut auszusprechen?",
+      "Was ziehst du an, wenn du jemanden verführen willst?","Hattest du schon mal was mit dem Partner von jemandem aus deiner Familie?","Was war der beste Kuss deines Lebens?"
+    ], p: [
+      "Gib jemandem deiner Wahl einen Lapdance.","Küss die Person deiner Wahl, 10 Sekunden.","Zieh ein Kleidungsstück aus, für den Rest der Runde.",
+      "Stöhne 10 Sekunden so laut du kannst.","Lass jemanden einen Shot von deinem Bauch trinken.","Zeig deine heißeste Pose.",
+      "Beschreib im Detail, was du mit der Person rechts von dir machen würdest.","Tausch für 3 Runden das Oberteil mit jemandem.","Sag jedem hier, wie er im Bett wohl ist.",
+      "Verschwinde mit der Person deiner Wahl für 20 Minuten in ein anderes Zimmer. Was da drin passiert, bleibt da drin. Sagt die Person nein, trinkt sie.",
+      "Lies den letzten Flirt-Chat auf deinem Handy vor.","Mach einen Body-Shot von der Person deiner Wahl.",
+      "Küss die Person deiner Wahl am Hals.","Lass dir die Augen verbinden und rate durch Küsse auf den Mund, wer's war.","Zieh zwei Kleidungsstücke aus, bis zur nächsten Runde.",
+      "Leck jemandem Sahne oder Schokolade vom Finger.","Flüster der Person deiner Wahl, was du heute Nacht mit ihr machen würdest.","Mach mit der Person deiner Wahl eine Minute lang Blickkontakt, ganz nah.",
+      "Lass jemanden mit einem Eiswürfel über deine Haut fahren.","Massier jemandem eine Minute lang die Schultern, sexy.","Schick deinem letzten Flirt ein Emoji, das die Runde aussucht.",
+      "Tanz eine Minute lang an der Person deiner Wahl, wie im Club.","Lass dir einen Kuss auf eine Körperstelle deiner Wahl geben.","Nimm einen Shot aus dem Mund von jemand anderem, wenn ihr beide wollt.",
+      "Spiel eine Sexszene nach, nur mit Geräuschen.","Lass die Runde deine Unterwäsche-Farbe raten, und zeig, ob's stimmt.","Sitz mit der Person deiner Wahl auf dem Schoß und beantwortet je eine Frage der Runde.",
+      "Beiß jemandem zärtlich ins Ohrläppchen.","Zeig der Runde, wie du jemanden verführst, mit einem Kissen.","Lass die Person rechts von dir einen Körperteil von dir küssen, den sie aussucht.",
+      "Küss die Person deiner Wahl 30 Sekunden lang.","Zieh dein Oberteil aus und lass es bis Spielende aus.","Lass dir von der Person deiner Wahl einen Knutschfleck machen.",
+      "Gib der Person links von dir einen Lapdance mit Musik.","Leck der Person deiner Wahl Salz vom Hals, dann ein Tequila-Shot mit Zitrone.","Stöhn den Namen von jemandem aus der Runde.",
+      "Lass die Runde einen Körperteil von dir mit Lippenstift bemalen.","Tausch die Unterhose mit jemandem, wenn ihr euch traut.","Mach mit der Person deiner Wahl eine Minute lang Löffelchen.",
+      "Lass dich von jemandem ausziehen bis auf die Unterwäsche.","Küss jeden in der Runde, der will.","Leck der Person deiner Wahl einmal über den Bauch.",
+      "Zeig der Runde deinen besten Hüftschwung, auf der Person deiner Wahl.","Lass dir von der Person deiner Wahl drei Sekunden lang an den Hintern fassen.","Spiel mit der Person deiner Wahl eine heiße Filmszene nach.",
+      "Trink einen Shot vom Körper der Person deiner Wahl, die Stelle sucht sie aus.","Zieh dich bis auf die Unterwäsche aus, für eine Runde.","Flüster jedem in der Runde eine schmutzige Fantasie ins Ohr.",
+      "Sitz die nächsten zwei Runden auf dem Schoß der Person deiner Wahl, Gesicht zu Gesicht.","Lass die Person deiner Wahl mit einem Eiswürfel über deinen Oberkörper fahren.","Geh mit der Person deiner Wahl 5 Minuten ins Bad. Was passiert, bleibt da."
+    ]}
+  };
+  const stufenInfo = { 1:"🟢 STUFE 1: WARM-UP", 2:"🔥 STUFE 2: HEISS", 3:"❌ STUFE 3: X" };
+
   const farben = ["#ff006e","#8338ec","#3a86ff","#fb5607","#ffbe0b","#00f5d4"];
-  let stapel = [], xStapel = [];
+  let stapel = [], xStapel = [], wpRunde = 0, wpStapel = {};
   const mischen = a => [...a].sort(() => Math.random() - 0.5);
+
+  function zeige(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("aktiv"));
+    document.getElementById(id).classList.add("aktiv");
+    document.body.classList.remove("x-mode","heiss-mode");
+  }
 
   function naechste() {
     const karte = document.getElementById("karte");
@@ -127,6 +236,40 @@
       document.body.classList.remove("x-mode");
       regen(null);
     }
+  }
+
+  function wpZiehen(typ) {
+    wpRunde++;
+    const stufe = wpRunde > STUFE_3_AB ? 3 : wpRunde > STUFE_2_AB ? 2 : 1;
+    const key = stufe + typ;
+    if (!wpStapel[key] || wpStapel[key].length === 0) wpStapel[key] = mischen(wp[stufe][typ]);
+    const text = wpStapel[key].pop();
+    const karte = document.getElementById("wpKarte");
+    karte.classList.remove("flip","xkarte","heisskarte");
+    void karte.offsetWidth;
+    document.getElementById("stufe").textContent = stufenInfo[stufe] + "  ·  Karte " + wpRunde;
+    document.body.classList.remove("x-mode","heiss-mode");
+    const titel = typ === "w" ? "WAHRHEIT" : "PFLICHT";
+    if (stufe === 3) {
+      karte.innerHTML = `<div class="biglabel">X</div><div class="label">${titel}</div>${text}<div class="regel">${WP_X_VERWEIGERN}</div>`;
+      karte.classList.add("xkarte");
+      document.body.classList.add("x-mode");
+      if (navigator.vibrate) navigator.vibrate([200,100,200]);
+      regen(["❌","🔥","🥃","😈"]);
+    } else {
+      karte.innerHTML = `<div class="label">${titel}</div>${text}<div class="regel">${WP_VERWEIGERN}</div>`;
+      karte.classList.add("flip");
+      if (stufe === 2) { karte.classList.add("heisskarte"); document.body.classList.add("heiss-mode"); regen(["🔥","🌶️","💋"]); }
+      else regen(null);
+    }
+  }
+
+  function wpNeustart() {
+    wpRunde = 0; wpStapel = {};
+    document.getElementById("stufe").textContent = stufenInfo[1];
+    const k = document.getElementById("wpKarte");
+    k.className = ""; k.innerHTML = "Wähl: Wahrheit oder Pflicht? 😏";
+    document.body.classList.remove("x-mode","heiss-mode");
   }
 
   function regen(emojis) {
