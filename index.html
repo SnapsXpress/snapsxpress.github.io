@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="de" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SnapsXpress</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; overflow-x:hidden; display:flex; flex-direction:column; justify-content:center; align-items:center;
+         font-family:'Arial Black',sans-serif; color:#fff; text-align:center; padding:20px 0;
+         background:linear-gradient(-45deg,#ff006e,#8338ec,#3a86ff,#fb5607,#ffbe0b); background-size:400% 400%; animation:bg 10s ease infinite; }
+  @keyframes bg { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+  body.x-mode { background:radial-gradient(circle,#2b0000 0%,#000 70%); animation:blitz .15s steps(2) 6; }
+  @keyframes blitz { 50%{background:#ff0040} }
+  h1 { font-size:2.8rem; margin:0; letter-spacing:2px; text-shadow:0 0 10px #fff,0 0 20px #ff006e,0 0 40px #ff006e; animation:puls 1.5s ease-in-out infinite; }
+  h1 .x { color:#ffbe0b; font-size:3.4rem; text-shadow:0 0 10px #ffbe0b,0 0 30px #fb5607,0 0 60px #fb5607; }
+  @keyframes puls { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+  .sub { font-size:1.3rem; margin:10px 0 25px; opacity:.9; text-shadow:0 0 10px #000; }
+  #karte { width:85%; max-width:420px; min-height:200px; padding:30px; border-radius:25px; display:flex; flex-direction:column;
+           align-items:center; justify-content:center; font-size:1.5rem; line-height:1.4; background:rgba(0,0,0,.35);
+           backdrop-filter:blur(10px); border:3px solid #fff; box-shadow:0 0 20px #fff,0 0 40px #8338ec; }
+  #karte.xkarte { background:#000; border:3px solid #ff0040; box-shadow:0 0 30px #ff0040,0 0 80px #ff0040, inset 0 0 40px rgba(255,0,64,.4); animation:glitch .4s ease 3; }
+  @keyframes glitch { 0%{transform:translate(0)} 20%{transform:translate(-6px,3px) skew(4deg)} 40%{transform:translate(6px,-3px)} 60%{transform:translate(-3px,0) skew(-4deg)} 80%{transform:translate(3px,2px)} 100%{transform:translate(0)} }
+  .biglabel { font-size:4rem; color:#ff0040; line-height:1; text-shadow:0 0 20px #ff0040,0 0 50px #ff0040; margin-bottom:5px; }
+  .label { font-size:.9rem; color:#ff0040; letter-spacing:5px; margin-bottom:15px; }
+  .regel { font-size:1.05rem; margin-top:18px; color:#ffbe0b; }
+  .flip { animation:flip .6s ease; }
+  @keyframes flip { 0%{transform:rotateY(90deg) scale(.8);opacity:0} 100%{transform:rotateY(0) scale(1);opacity:1} }
+  button { margin-top:35px; padding:18px 45px; font-size:1.3rem; font-family:inherit; border:none; border-radius:50px;
+           color:#000; background:#ffbe0b; cursor:pointer; box-shadow:0 0 15px #ffbe0b,0 0 40px #fb5607; }
+  button:active { transform:scale(.9); }
+  .konfetti { position:fixed; top:-30px; pointer-events:none; animation:fall linear forwards; }
+  @keyframes fall { to { transform:translateY(110vh) rotate(720deg); } }
+</style>
+</head>
+<body>
+  <h1>Snaps<span class="x">X</span>press</h1>
+  <div class="sub">Ich hab noch nie...</div>
+  <div id="karte">Bereit? Tipp auf den Knopf! 🍻</div>
+  <button onclick="naechste()">Nächste Frage</button>
+
+<script>
+  // Hier können Sie Strafe und Häufigkeit ändern:
+  const X_STRAFE = "Wer's schon gemacht hat: 3 Shots! 🥃🥃🥃";
+  const X_CHANCE = 0.12;
+
+  const fragen = [
+    "...jemanden am ersten Abend geküsst.","...meinen Ex nachts betrunken angeschrieben.","...jemanden in diesem Raum heimlich attraktiv gefunden.",
+    "...auf einer Party mit einem Fremden rumgemacht.","...jemanden geghostet.","...einen Knutschfleck verstecken müssen.",
+    "...heimlich das Handy von meinem Partner durchsucht.","...nackt geschwommen.","...über mein Alter gelogen.",
+    "...eine Nachricht an die falsche Person geschickt.","...mich in den Freund oder die Freundin eines Kumpels verguckt.",
+    "...nach einer Party aufgewacht und nicht gewusst, wo ich bin.","...meinen Ex zurückgenommen.","...mit jemandem per Nachricht Schluss gemacht.",
+    "...auf der Arbeit krank gemacht, obwohl ich verkatert war.","...eine ganze Nacht durchgefeiert und direkt zur Arbeit.","...im Club die Leute verloren und allein heimgefahren.",
+    "...jemanden geküsst, nur um wen eifersüchtig zu machen.","...in der Öffentlichkeit gekotzt.","...mich auf einer Party übergeben und weitergefeiert.",
+    "...einen Filmriss gehabt.","...jemandem eine falsche Nummer gegeben.","...aus Versehen ein uraltes Foto geliked.",
+    "...einen Fake-Account gehabt.","...im Urlaub was mit einem Fremden angefangen.","...mich aus einem Fenster geschlichen.",
+    "...meine Eltern richtig dreist angelogen.","...beim Feiern meinen Schuh verloren.","...mich irgendwo reingeschmuggelt, wo ich nicht rein durfte.",
+    "...einen Strafzettel nicht bezahlt.","...mit dem Ex von jemandem hier geflirtet.","...mir ein Tattoo stechen lassen, das ich bereue.",
+    "...an einem Abend mehr als 100 Euro versoffen.","...beim Flaschendrehen geschummelt.","...in einem Taxi eingeschlafen.",
+    "...vor der Polizei weggerannt.","...mich bei einer Hochzeit danebenbenommen.","...jemandem einen Korb gegeben und es bereut.",
+    "...ein Date mitten drin abgebrochen.","...meine Unterwäsche bei jemandem vergessen.","...auf einer Dating-App was geschrieben, für das ich mich schäme.",
+    "...im Club meine Nummer auf eine Hand geschrieben.","...Silvester mit jemandem verbracht, den ich kaum kannte.","...einen Böller zu früh gezündet.",
+    "...an Neujahr bis nachmittags im Bett gelegen.","...einen Neujahrsvorsatz schon am 1. Januar gebrochen.","...erleichtert meine Tage bekommen.",
+    "...mich in fremden Klamotten von einer Party nach Hause geschlichen.","...\"Ich liebe dich\" gesagt und es nicht so gemeint.",
+    "...das Handy von jemand anderem benutzt, um heimlich zu flirten.","...im Rausch jemanden angerufen und mich am nächsten Tag nicht dran erinnert.",
+    "...einen Walk of Shame gemacht.","...mir am nächsten Morgen die Fotos angeschaut und mich geschämt.","...eine Story gepostet und sie nach fünf Minuten gelöscht.",
+    "...jemanden nur gedatet, um über meinen Ex wegzukommen.","...mit jemandem geflirtet, nur um was umsonst zu kriegen.","...auf einer Party in der Badewanne geschlafen.",
+    "...die Nummer von jemandem unter falschem Namen gespeichert.","...meinen Partner heimlich auf Social Media gestalkt.",
+    "...auf einem Junggesellenabschied was gemacht, was keiner erfahren darf.","...im Club auf dem Tresen getanzt.","...jemandem in diesem Raum mal was verheimlicht.",
+    "...über jemanden hier gelästert.","...einen Screenshot von einem Chat gemacht und weitergeschickt.","...mich aus einem Club werfen lassen.",
+    "...einen Türsteher bestochen oder angelogen.","...mit einem Barkeeper geflirtet, um Freigetränke zu kriegen.","...auf einer Party geweint.",
+    "...auf dem Klo eingeschlafen.","...jemanden geküsst und es sofort bereut.","...wegen einer Wette jemanden geküsst.",
+    "...eine Person aus diesem Raum geküsst.","...bei einem Date mein Handy unterm Tisch gecheckt.","...eine Dating-App installiert, während ich vergeben war.",
+    "...gelogen, wo ich die Nacht war.","...nach dem Feiern einen Döner im Bett gegessen.","...meine Ex-Beziehung in der neuen Beziehung schlechtgeredet.",
+    "...eine Hochzeitseinladung ignoriert.","...jemanden auf Instagram geblockt, nur damit er meine Story nicht sieht.","...im Urlaub einen anderen Namen benutzt.",
+    "...mit jemandem geflirtet, der zehn Jahre jünger war als ich.","...Alkohol in eine Veranstaltung geschmuggelt.","...auf einer Party als Erster gekommen und als Letzter gegangen.",
+    "...meinen Chef betrunken erlebt.","...mich vor meinem Chef betrunken blamiert.","...meinen Ex im Club gesehen und so getan, als hätt ich ihn nicht gesehen.",
+    "...eine Beziehung geheim gehalten.","...einen Freund wegen einem Date versetzt.","...sexuelle Fantasien über einen Promi gehabt.",
+    "...im Rausch was online bestellt.","...Liebeskummer mit einer Shoppingtour bekämpft.","...auf einer Party heimlich was aus der Hausbar getrunken.",
+    "...ein Glas auf ex getrunken, nur um bei diesem Spiel eine Geschichte nicht erzählen zu müssen.","...im Club meine Begleitung für jemand anderen sitzen lassen.",
+    "...nackt auf einer Party gelandet, wenn auch nur kurz.","...beim Flirten einen komplett erfundenen Job angegeben.","...am nächsten Morgen neben jemandem aufgewacht und erschrocken.",
+    "...die Nacht bei jemandem verbracht, nur um nicht heimzumüssen.","...an Silvester das Feuerwerk verpasst, weil ich mit wem beschäftigt war.",
+    "...bei Wahrheit oder Pflicht meine Hosen runtergelassen."
+  ];
+
+  const xFragen = [
+    "...Sex im Flugzeug gehabt.","...einen Dreier mit zwei Frauen gehabt.","...einen Dreier mit zwei Männern gehabt.",
+    "...Sex an einem öffentlichen Ort gehabt.","...Sex mit jemandem gehabt, den ich am selben Abend kennengelernt habe.","...Sex im Auto gehabt.",
+    "...Sex am Strand gehabt.","...Sex auf einer Party gehabt, während andere im gleichen Raum waren.","...mit einem Ex Sex gehabt, nachdem Schluss war.",
+    "...Sex mit jemandem aus der Arbeit gehabt.","...beim Sex erwischt worden.","...eine Affäre gehabt.","...jemanden betrogen.",
+    "...mit jemandem Sex gehabt, dessen Namen ich nicht wusste.","...Sex mit jemandem aus diesem Raum gehabt.","...mit dem Ex von einem Freund geschlafen.",
+    "...Nacktbilder verschickt.","...in einem Swingerclub gewesen.","...Sex in der Umkleide gehabt.","...Sex im Büro gehabt.",
+    "...Sex im Elternhaus gehabt, während die Eltern da waren.","...Sex mit jemandem gehabt, der deutlich älter war.","...Sex mit jemandem gehabt, der vergeben war.",
+    "...was mit zwei Leuten aus derselben Clique gehabt.","...ein Sexvideo gedreht.","...Sex im Freien gehabt, im Wald oder Park.",
+    "...Sex auf einem Festival gehabt.","...Sex mit einem Urlaubsflirt am letzten Abend gehabt.","...nach einem Date direkt beim ersten Treffen im Bett gelandet.",
+    "...Handschellen benutzt.","...Sex in der Badewanne oder im Whirlpool gehabt.","...ein Rollenspiel im Bett gemacht.","...beim Sex den falschen Namen gesagt.",
+    "...Sex an Silvester um Mitternacht gehabt.","...an Silvester um Mitternacht mit dem Falschen Sex gehabt.","...im Kino mehr als nur geküsst.",
+    "...einen Freund oder eine Freundin plus gehabt.","...mit Mitbewohnern was angefangen.","...Sex auf der Arbeitstoilette gehabt.",
+    "...einen Dreier zumindest angeboten bekommen.","...zwei Leute gleichzeitig gedatet.","...mit zwei Leuten an einem Abend Sex gehabt.",
+    "...Sex auf einer Küchenzeile gehabt.","...Sex mit jemandem gehabt, den ich nicht attraktiv fand, nur weil ich Bock hatte.",
+    "...jemanden mit Oralsex geweckt oder wurde so geweckt.","...mit mehr als 50 Leuten geschlafen.","...jemandem beim Sex zugesehen.",
+    "...mehr als 5 Mal Sex an einem Tag gehabt.","...mit einem Chef wegen Beförderung oder Gehaltserhöhung, oder mit einem Lehrer wegen einer besseren Note geschlafen.",
+    "...aus Rache mit jemandem Sex gehabt."
+  ];
+
+  const farben = ["#ff006e","#8338ec","#3a86ff","#fb5607","#ffbe0b","#00f5d4"];
+  let stapel = [], xStapel = [];
+  const mischen = a => [...a].sort(() => Math.random() - 0.5);
+
+  function naechste() {
+    const karte = document.getElementById("karte");
+    const istX = Math.random() < X_CHANCE;
+    karte.classList.remove("flip","xkarte");
+    void karte.offsetWidth;
+    if (istX) {
+      if (xStapel.length === 0) xStapel = mischen(xFragen);
+      karte.innerHTML = `<div class="biglabel">X</div><div class="label">X-KARTE</div>Ich hab noch nie ${xStapel.pop()}<div class="regel">${X_STRAFE}</div>`;
+      karte.classList.add("xkarte");
+      document.body.classList.add("x-mode");
+      if (navigator.vibrate) navigator.vibrate([200,100,200]);
+      regen(["❌","🔥","🥃","😈"]);
+    } else {
+      if (stapel.length === 0) stapel = mischen(fragen);
+      karte.textContent = "Ich hab noch nie " + stapel.pop();
+      karte.classList.add("flip");
+      document.body.classList.remove("x-mode");
+      regen(null);
+    }
+  }
+
+  function regen(emojis) {
+    for (let i = 0; i < 40; i++) {
+      const k = document.createElement("div");
+      k.className = "konfetti";
+      k.style.left = Math.random()*100 + "vw";
+      k.style.animationDuration = (1.5 + Math.random()*2) + "s";
+      if (emojis) { k.textContent = emojis[Math.floor(Math.random()*emojis.length)]; k.style.fontSize = "28px"; }
+      else { k.style.width = k.style.height = "10px"; k.style.borderRadius = "2px";
+             k.style.background = farben[Math.floor(Math.random()*farben.length)]; }
+      document.body.appendChild(k);
+      setTimeout(() => k.remove(), 4000);
+    }
+  }
+</script>
+</body>
+</html>
